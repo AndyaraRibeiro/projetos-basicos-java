@@ -1,0 +1,48 @@
+
+langchain-ollama
+
+from langchain_core.prompts import PromptTemplate
+from langchain_ollama import ChatOllama
+
+# 1. Inicializa o modelo por meio do Ollama
+llm = ChatOllama(model="llama3.2")
+
+# 2. Prompts
+resumo_prompt = PromptTemplate.from_template(
+    "Resuma o seguinte texto em poucas linhas:\n\n{texto}"
+)
+
+keywords_prompt = PromptTemplate.from_template(
+    "Extraia 3 palavras-chave do seguinte resumo:\n\n{resumo}"
+)
+
+titulo_prompt = PromptTemplate.from_template(
+    "Crie um título atrativo baseado nessas palavras-chave:\n\n{keywords}"
+)
+
+# 3. Cria as etapas (prompts encadeados com o modelo)
+resumo_chain = resumo_prompt | llm
+keywords_chain = keywords_prompt | llm
+titulo_chain = titulo_prompt | llm
+
+# 4. Texto de entrada
+texto_original = """
+A inteligência artificial está revolucionando a forma como empresas operam. 
+Com algoritmos avançados e capacidade de aprender com dados, sistemas inteligentes estão sendo usados 
+em diagnósticos médicos, carros autônomos, atendimento ao cliente e muito mais.
+"""
+
+# 5. Etapa 1: resumo
+resumo = resumo_chain.invoke({"texto": texto_original})
+print("\nResumo gerado:")
+print(resumo.content)
+
+# 6. Etapa 2: keywords
+keywords = keywords_chain.invoke({"resumo": resumo.content})
+print("\nPalavras-chave extraídas:")
+print(keywords.content)
+
+# 7. Etapa 3: título
+titulo = titulo_chain.invoke({"keywords": keywords.content})
+print("\nTítulo gerado:")
+print(titulo.content)
